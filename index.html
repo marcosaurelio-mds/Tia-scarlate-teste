@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tia Scarlate - Chat</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos globais e redefinições */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
+            box-sizing: border-box;
+        }
+
+        /* Estilos para a tela de Boas-Vindas */
+        #welcomeScreen {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 300px;
+        }
+
+        #welcomeScreen h1 {
+            color: #007bff;
+            font-size: 2em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        #welcomeScreen input[type="text"] {
+            width: calc(100% - 40px); /* Ajuste para padding */
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            border: 1px solid #ced4da;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        #welcomeScreen input[type="text"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        #welcomeScreen button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            background-color: #007bff;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #welcomeScreen button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        /* Estilos para a página de Aterrisagem (Landing Page) */
+        #landingPage {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            box-sizing: border-box;
+            display: flex; /* Para centralizar o conteúdo verticalmente */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 500px; /* Garante altura mínima para a landing page */
+            display: none; /* Escondido por padrão */
+        }
+
+        .landing-header h1 {
+            color: #007bff;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .character-card {
+            background-color: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%; /* Ocupa a largura total do container */
+            box-sizing: border-box;
+        }
+
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .character-card h2 {
+            color: #333;
+            font-size: 1.8em;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .character-card p {
+            color: #555;
+            font-size: 1em;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .character-card .char-button {
+            display: inline-block;
+            padding: 12px 25px;
+            background-color: #007bff;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            cursor: pointer; /* Adicionado para indicar clicável */
+        }
+
+        .character-card .char-button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        /* Estilos para o Chat */
+        #chatApp {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 500px;
+            max-height: 90vh;
+            box-sizing: border-box;
+            display: none; /* Escondido por padrão */
+        }
+
+        .chat-header {
+            background-color: #007bff;
+            color: #ffffff;
+            padding: 15px 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-header h1 {
+            margin: 0;
+            font-size: 1.2em;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s ease;
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            opacity: 0.8;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: #e9ecef;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .message-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInSlideUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeInSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-user {
+            background-color: #007bff;
+            color: #ffffff;
+            align-self: flex-end;
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+            padding-right: 35px;
+        }
+
+        .message-bot {
+            background-color: #f8f9fa;
+            color: #333;
+            align-self: flex-start;
+            margin-right: auto;
+            border: 1px solid #ced4da;
+            border-bottom-left-radius: 4px;
+            padding-left: 35px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 15px 20px;
+            border-top: 1px solid #e0e0e0;
+            background-color: #ffffff;
+            gap: 10px;
+        }
+
+        .chat-input-area input[type="text"] {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .chat-input-area input[type="text"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        .chat-input-area button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            background-color: #007bff;
+            color: #ffffff;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-input-area button:hover {
+            background-color: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .mic-button.recording {
+            background-color: #dc3545;
+        }
+
+        .mic-button.recording:hover {
+            background-color: #c82333;
+        }
+
+        .send-icon {
+            transform: rotate(-45deg);
+            margin-left: 5px;
+        }
+
+        .mic-icon {
+            font-size: 1.2em;
+        }
+
+        .message-bubble audio {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        .assistant-status-bubble {
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+            background-color: #f8f9fa;
+            color: #6c757d;
+            font-style: italic;
+            font-size: 0.9em;
+            align-self: flex-start;
+            margin-right: auto;
+            margin-left: 20px;
+            border: 1px solid #ced4da;
+            border-bottom-left-radius: 4px;
+        }
+
+        .delete-message-btn {
+            position: absolute;
+            top: 5px;
+            background: none;
+            border: none;
+            font-size: 0.8em;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-message-btn:hover {
+            opacity: 1;
+        }
+
+        .message-user .delete-message-btn {
+            right: 5px;
+            color: #ffffff;
+        }
+
+        .message-bot .delete-message-btn {
+            left: 5px;
+            color: #6c757d;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: #888;
+            position: absolute;
+            right: 8px;
+            bottom: 5px; /* Mantido em 5px para não ficar colado ao final do balão */
+            padding: 0;
+            line-height: 1;
+        }
+
+        .message-user .message-time {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #ffffff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .modal-content p {
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .modal-buttons .btn-yes {
+            background-color: #dc3545;
+            color: #ffffff;
+        }
+
+        .modal-buttons .btn-yes:hover {
+            background-color: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .modal-buttons .btn-no {
+            background-color: #6c757d;
+            color: #ffffff;
+        }
+
+        .modal-buttons .btn-no:hover {
+            background-color: #5a6268;
+            transform: translateY(-1px);
+        }
+
+        /* Responsividade */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .landing-container {
+                padding: 25px;
+                border-radius: 0;
+            }
+            .landing-header h1 {
+                font-size: 2em;
+            }
+            .character-card h2 {
+                font-size: 1.5em;
+            }
+            .modal-content {
+                padding: 20px;
+            }
+            .modal-buttons button {
+                padding: 8px 15px;
+                margin: 0 5px;
+            }
+            .chat-header {
+                padding-left: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Boas-Vindas (inicialmente visível) -->
+    <div id="welcomeScreen">
+        <h1>Digite seu nome:</h1>
+        <input type="text" id="userNameInput" placeholder="Seu nome aqui">
+        <button id="confirmNameButton">Confirmar</button>
+    </div>
+
+    <!-- Página de Aterrisagem (inicialmente escondida) -->
+    <div id="landingPage" class="landing-container">
+        <div class="landing-header">
+            <h1 id="personalizedWelcome">Olá! Escolha seu personagem:</h1>
+        </div>
+        <div class="character-list">
+            <div class="character-card">
+                <h2>Tia Scarlate</h2>
+                <p>Sou a Tia Scarlate, tenho 75 anos e sinto algumas dores. Estou aqui para conversar com você.</p>
+                <a href="#" id="startChatButton" class="char-button">Conversar com a Tia Scarlate</a>
+            </div>
+            <!-- Futuros personagens podem ser adicionados aqui, seguindo a mesma estrutura -->
+            <div class="character-card" style="opacity: 0.6; cursor: not-allowed;">
+                <h2>Personagem Futuro 1</h2>
+                <p>Descrição do personagem futuro 1. Em breve!</p>
+                <a href="#" class="char-button" onclick="return false;">Em Breve</a>
+            </div>
+            <div class="character-card" style="opacity: 0.6; cursor: not-allowed;">
+                <h2>Personagem Futuro 2</h2>
+                <p>Descrição do personagem futuro 2. Em Breve!</p>
+                <a href="#" class="char-button" onclick="return false;">Em Breve</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aplicativo de Chat (inicialmente escondido) -->
+    <div id="chatApp" class="chat-container">
+        <div class="chat-header">
+            <button id="backButton" class="back-button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-arrow-left"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            </button>
+            <h1>Tia Scarlate</h1>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <!-- As mensagens serão adicionadas aqui -->
+        </div>
+        <div id="assistantStatus"></div> <!-- Div para o indicador de status -->
+        <div class="chat-input-area">
+            <input type="text" id="messageInput" placeholder="Digite sua mensagem...">
+            <button id="sendButton">
+                Enviar
+                <svg class="send-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+            <button id="micButton" class="mic-button">
+                <svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                Falar
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="confirmationModal" class="confirmation-modal">
+        <div class="modal-content">
+            <p>Tem certeza que deseja apagar esta mensagem?</p>
+            <div class="modal-buttons">
+                <button id="confirmYes" class="btn-yes">Sim</button>
+                <button id="confirmNo" class="btn-no">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Elementos da Tela de Boas-Vindas
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const userNameInput = document.getElementById('userNameInput');
+        const confirmNameButton = document.getElementById('confirmNameButton');
+
+        // Elementos da Landing Page
+        const landingPage = document.getElementById('landingPage');
+        const personalizedWelcome = document.getElementById('personalizedWelcome');
+        const startChatButton = document.getElementById('startChatButton');
+
+        // Elementos do Chat
+        const chatApp = document.getElementById('chatApp');
+        const backButton = document.getElementById('backButton');
+        const messageInput = document.getElementById('messageInput');
+        const sendButton = document.getElementById('sendButton');
+        const micButton = document.getElementById('micButton');
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Elementos do modal de confirmação
+        const confirmationModal = document.getElementById('confirmationModal');
+        const confirmYesButton = document.getElementById('confirmYes');
+        const confirmNoButton = document.getElementById('confirmNo');
+
+        const WEBHOOK_URL = 'https://primary-production-61be.up.railway.app/webhook/chat-fisio-scarlate'; // URL do webhook principal
+        const USER_ID = "marcos_user"; // ID fixo para o backend
+
+        let recognition;
+        let isRecording = false;
+        let botResponseTimeoutId = null;
+        let messageToDeleteElement = null;
+        let currentStatusBubbleElement = null;
+        let userName = ''; // Variável para armazenar o nome do usuário
+
+        // Função para salvar o chat no localStorage
+        function saveChat() {
+            localStorage.setItem('chatHistory', chatMessages.innerHTML);
+        }
+
+        // Função para carregar o chat do localStorage
+        function loadChat() {
+            const savedChat = localStorage.getItem('chatHistory');
+            if (savedChat) {
+                chatMessages.innerHTML = savedChat;
+                chatMessages.querySelectorAll('.delete-message-btn').forEach(button => {
+                    button.addEventListener('click', (event) => {
+                        messageToDeleteElement = event.target.closest('.message-bubble');
+                        confirmationModal.style.display = 'flex';
+                    });
+                });
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Função para adicionar uma mensagem ao chat
+        function addMessage(text, sender, audioSrc = null) {
+            const messageBubble = document.createElement('div');
+            messageBubble.classList.add('message-bubble');
+            if (sender === 'user') {
+                messageBubble.classList.add('message-user');
+            } else {
+                messageBubble.classList.add('message-bot');
+            }
+
+            const deleteButton = document.createElement('button');
+            deleteButton.classList.add('delete-message-btn');
+            deleteButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-trash"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`;
+            deleteButton.title = 'Apagar mensagem';
+            messageBubble.appendChild(deleteButton);
+
+            if (text) {
+                const textContainer = document.createElement('div');
+                textContainer.textContent = text;
+                messageBubble.appendChild(textContainer);
+            }
+
+            if (audioSrc) {
+                const parts = audioSrc.split(',');
+                if (parts.length === 2 && parts[1].trim() !== '') {
+                    const audioContainer = document.createElement('div');
+                    const audioPlayer = document.createElement('audio');
+                    audioPlayer.controls = true;
+                    audioPlayer.src = audioSrc;
+                    audioContainer.appendChild(audioPlayer);
+                    messageBubble.appendChild(audioContainer);
+                }
+            }
+
+            const messageTime = document.createElement('span');
+            messageTime.classList.add('message-time');
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            messageTime.textContent = `${hours}:${minutes}`;
+            messageBubble.appendChild(messageTime);
+            
+            chatMessages.appendChild(messageBubble);
+            messageBubble.scrollIntoView({ behavior: 'smooth' });
+            saveChat();
+        }
+
+        function showAssistantStatus(type) {
+            if (currentStatusBubbleElement) {
+                currentStatusBubbleElement.remove();
+            }
+
+            const statusBubble = document.createElement('div');
+            statusBubble.classList.add('assistant-status-bubble');
+            statusBubble.textContent = 'Tia Scarlate está respondendo...'; 
+            
+            chatMessages.appendChild(statusBubble);
+            statusBubble.scrollIntoView({ behavior: 'smooth' });
+            currentStatusBubbleElement = statusBubble;
+        }
+
+        function hideAssistantStatus() {
+            if (currentStatusBubbleElement) {
+                currentStatusBubbleElement.remove();
+                currentStatusBubbleElement = null;
+            }
+        }
+
+        async function sendMessage(message) {
+            if (!message.trim()) {
+                console.warn("Mensagem vazia, não enviando.");
+                return;
+            }
+
+            addMessage(message, 'user');
+            messageInput.value = '';
+
+            showAssistantStatus('responding'); 
+
+            try {
+                const payload = {
+                    message: message,
+                    "Thread ID": USER_ID 
+                };
+
+                const response = await fetch(WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('Detalhes do erro do servidor:', errorText);
+                    throw new Error(`Erro HTTP! status: ${response.status}. Detalhes no console.`);
+                }
+
+                const data = await response.json(); 
+                console.log('Resposta do Webhook:', data);
+
+                let botResponseText = '';
+                let audioToPlay = null;
+                let hasValidAudio = false;
+
+                if (data.audio) {
+                    const parts = data.audio.split(',');
+                    if (parts.length === 2 && parts[1].trim() !== '') {
+                        audioToPlay = data.audio;
+                        hasValidAudio = true;
+                    }
+                }
+
+                const delay = Math.floor(Math.random() * 1001) + 2000;
+                
+                botResponseTimeoutId = setTimeout(() => {
+                    hideAssistantStatus();
+                    
+                    if (hasValidAudio) {
+                        addMessage(null, 'bot', audioToPlay); 
+                    } else if (data.resposta) {
+                        addMessage(data.resposta, 'bot', null);
+                    } else {
+                        addMessage("Resposta do webhook recebida, mas sem texto no campo 'resposta' e sem áudio. Verifique o console para detalhes.", 'bot');
+                    }
+                    botResponseTimeoutId = null;
+                }, delay);
+
+            } catch (error) {
+                console.error('Erro ao enviar mensagem:', error);
+                hideAssistantStatus();
+                addMessage(`Erro ao enviar mensagem: ${error.message}. Isso geralmente indica um problema com o servidor do webhook. Verifique o console para mais detalhes.`, 'bot');
+                botResponseTimeoutId = null;
+            }
+        }
+
+        sendButton.addEventListener('click', () => {
+            const message = messageInput.value;
+            sendMessage(message);
+        });
+
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendButton.click();
+            }
+        });
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'pt-BR';
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                messageInput.value = transcript;
+                console.log('Reconhecido:', transcript);
+            };
+
+            recognition.onend = () => {
+                console.log('Reconhecimento de voz finalizado.');
+                isRecording = false;
+                micButton.classList.remove('recording');
+                micButton.innerHTML = `<svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg> Falar`;
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Erro no reconhecimento de voz:', event.error);
+                addMessage(`Erro no reconhecimento de voz: ${event.error}`, 'bot');
+                isRecording = false;
+                micButton.classList.remove('recording');
+                micButton.innerHTML = `<svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></line></svg> Falar`;
+            };
+
+            micButton.addEventListener('click', () => {
+                if (isRecording) {
+                    recognition.stop();
+                    console.log('Parando gravação...');
+                } else {
+                    try {
+                        recognition.start();
+                        console.log('Iniciando reconhecimento de voz...');
+                        isRecording = true;
+                        micButton.classList.add('recording');
+                        micButton.innerHTML = `<svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg> Gravando...`;
+                    } catch (e) {
+                        console.error("Erro ao iniciar reconhecimento de voz:", e);
+                        addMessage("Não foi possível iniciar o reconhecimento de voz. Verifique as permissões do microfone.", 'bot');
+                        isRecording = false;
+                        micButton.classList.remove('recording');
+                        micButton.innerHTML = `<svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg> Falar`;
+                    }
+                }
+            });
+        } else {
+            micButton.disabled = true;
+            micButton.textContent = 'Microfone não suportado';
+            micButton.style.cursor = 'not-allowed';
+            addMessage('Seu navegador não suporta a API de reconhecimento de voz.', 'bot');
+        }
+
+        // Listener para o clique nos botões de apagar (delegação de eventos)
+        chatMessages.addEventListener('click', (event) => {
+            const deleteButton = event.target.closest('.delete-message-btn');
+            if (deleteButton) {
+                messageToDeleteElement = deleteButton.closest('.message-bubble');
+                confirmationModal.style.display = 'flex'; // Mostra o modal
+            }
+        });
+
+        // Listener para o botão "Sim" do modal
+        confirmYesButton.addEventListener('click', () => {
+            if (messageToDeleteElement) {
+                // Verifica se a mensagem a ser apagada é do usuário e se há um timeout pendente
+                if (messageToDeleteElement.classList.contains('message-user') && botResponseTimeoutId) {
+                    clearTimeout(botResponseTimeoutId); // Cancela o timeout da resposta do bot
+                    botResponseTimeoutId = null; // Reseta o ID do timeout
+                    //hideAssistantStatus(); // Esconde o indicador de status - não precisa aqui
+                    console.log('Resposta do bot cancelada devido à exclusão da mensagem do usuário.');
+                }
+                messageToDeleteElement.remove();
+                saveChat(); // Salva o chat após a exclusão
+                messageToDeleteElement = null; // Limpa a referência
+            }
+            confirmationModal.style.display = 'none'; // Esconde o modal
+        });
+
+        // Listener para o botão "Não" do modal
+        confirmNoButton.addEventListener('click', () => {
+            messageToDeleteElement = null; // Limpa a referência
+            confirmationModal.style.display = 'none'; // Esconde o modal
+        });
+
+        // Lógica para a tela de Boas-Vindas e transição
+        confirmNameButton.addEventListener('click', () => {
+            userName = userNameInput.value.trim();
+            if (userName) {
+                localStorage.setItem('userName', userName); // Salva o nome no localStorage
+                personalizedWelcome.textContent = `Olá, ${userName}! Escolha seu personagem:`;
+                welcomeScreen.style.display = 'none';
+                landingPage.style.display = 'flex';
+            } else {
+                // Substituído alert() por um modal ou mensagem no futuro, se necessário
+                alert('Por favor, digite seu nome para continuar.'); 
+            }
+        });
+
+        // Lógica para alternar entre a landing page e o chat
+        startChatButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            landingPage.style.display = 'none';
+            chatApp.style.display = 'flex';
+            loadChat();
+        });
+
+        // Lógica para o novo botão de voltar
+        backButton.addEventListener('click', (event) => {
+            event.preventDefault();
+            chatApp.style.display = 'none';
+            landingPage.style.display = 'flex';
+        });
+
+        // Ao carregar a página, verifica o nome do usuário
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedUserName = localStorage.getItem('userName');
+            if (savedUserName) {
+                userName = savedUserName;
+                personalizedWelcome.textContent = `Olá, ${userName}! Escolha seu personagem:`;
+                welcomeScreen.style.display = 'none';
+                landingPage.style.display = 'flex';
+                chatApp.style.display = 'none'; // Garante que o chat esteja escondido inicialmente
+            } else {
+                welcomeScreen.style.display = 'flex';
+                landingPage.style.display = 'none';
+                chatApp.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
